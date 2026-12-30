@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console — Bhadrakali Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              950: '#071426',
+              900: '#0B1F3A',
+              800: '#132E52',
+              700: '#1D4170',
+              600: '#2A5894'
+            },
+            saffron: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              200: '#FDE68A',
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .hero-overlay {
+      background: linear-gradient(95deg, rgba(7, 20, 38, 0.94) 0%, rgba(11, 31, 58, 0.84) 48%, rgba(11, 31, 58, 0.42) 100%);
+    }
+    @media (max-width: 768px) {
+      .hero-overlay {
+        background: linear-gradient(180deg, rgba(7, 20, 38, 0.92) 0%, rgba(11, 31, 58, 0.86) 65%, rgba(11, 31, 58, 0.72) 100%);
+      }
+    }
+    .card-hover {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 35px -15px rgba(11, 31, 58, 0.16);
+      border-color: rgba(217, 119, 6, 0.35);
+    }
+    .toast-enter {
+      animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-enter {
+      animation: fadeScale 0.2s ease-out;
+    }
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    /* Subtle scrollbar for admin sidebar & tables */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="antialiased bg-slate-100 overflow-x-hidden">
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="admin-view" class="hidden min-h-screen bg-slate-100 flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="admin-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-slate-900/50 lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="admin-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-navy-950 text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-saffron-500 flex items-center justify-center text-navy-950 font-black text-sm">B</div>
+          <div class="leading-tight">
+            <div class="text-sm font-bold text-white">Bhadrakali Admin</div>
+            <div class="text-[10px] text-saffron-400 uppercase tracking-wider">Command Console</div>
+          </div>
+        </div>
+        <button id="admin-sidebar-close" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="admin-nav">
+        <button data-tab="overview" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-saffron-500 text-navy-950">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Overview</span>
+        </button>
+        <button data-tab="services" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-white/10 hover:text-white">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span>Services CMS</span>
+        </button>
+        <button data-tab="inquiries" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-white/10 hover:text-white">
+          <span class="flex items-center gap-3"><i data-lucide="inbox" class="w-4 h-4"></i><span>Inquiries</span></span>
+          <span id="sidebar-inq-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-saffron-500 text-navy-950">0</span>
+        </button>
+        <button data-tab="workforce" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-white/10 hover:text-white">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Workforce Roster</span>
+        </button>
+        <button data-tab="careers" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-white/10 hover:text-white">
+          <span class="flex items-center gap-3"><i data-lucide="user-check" class="w-4 h-4"></i><span>Careers &amp; Branches</span></span>
+          <span id="sidebar-app-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white">0</span>
+        </button>
+        <button data-tab="settings" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-white/10 hover:text-white">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Site Settings</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-white/10 space-y-2">
+        <div class="flex items-center gap-2.5 px-2">
+          <div class="w-8 h-8 rounded-full bg-navy-800 border border-white/15 flex items-center justify-center text-xs font-bold text-saffron-400">AD</div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">Admin Operations</div>
+            <div class="text-[10px] text-slate-400 truncate">admin@bhadrakali.com</div>
+          </div>
+        </div>
+        <button id="admin-logout-btn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Admin Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="admin-sidebar-open" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <h1 id="admin-page-title" class="text-base sm:text-lg font-bold text-navy-900 truncate">Overview Dashboard</h1>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="back-to-site-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 transition">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">View Live Website</span>
+            <span class="sm:hidden">Live Site</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tab Panels -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+
+        <!-- 1. OVERVIEW TAB -->
+        <div id="tab-overview" class="admin-tab-panel space-y-6">
+          <div id="admin-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-sm font-bold text-navy-900">Revenue &amp; Deployment Trend</h2>
+                  <p class="text-xs text-slate-500">Monthly revenue (₹ Lakhs) — FY 2026 sample trend</p>
+                </div>
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">+18.4% YoY</span>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="revenue-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
+              <div class="mb-4">
+                <h2 class="text-sm font-bold text-navy-900">Workforce by Division</h2>
+                <p class="text-xs text-slate-500">Active headcount distribution</p>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="workforce-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-sm font-bold text-navy-900">Recent Client Inquiries</h2>
+              <button data-jump-tab="inquiries" class="text-xs font-semibold text-saffron-600 hover:underline">Manage All →</button>
+            </div>
+            <div id="overview-recent-inquiries" class="overflow-x-auto"></div>
+          </div>
+        </div>
+
+        <!-- 2. SERVICES CMS TAB -->
+        <div id="tab-services" class="admin-tab-panel hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900">Service Divisions CMS</h2>
+              <p class="text-xs text-slate-500">Add, edit, toggle visibility, or remove services — updates reflect immediately on the public site.</p>
+            </div>
+            <button id="add-service-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Service</span>
+            </button>
+          </div>
+          <div id="admin-services-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- 3. INQUIRIES TAB -->
+        <div id="tab-inquiries" class="admin-tab-panel hidden space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="inq-search" type="text" placeholder="Search company, name, service..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm bg-white w-64 focus:outline-none focus:ring-2 focus:ring-saffron-500/40" />
+              </div>
+              <select id="inq-status-filter" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saffron-500/40">
+                <option value="All">All Statuses</option>
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Quoted">Quoted</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <button id="export-inquiries-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-navy-900 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Client / Company</th>
+                    <th class="py-3 px-4">Service</th>
+                    <th class="py-3 px-4">Headcount</th>
+                    <th class="py-3 px-4">Received</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-inquiries-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. WORKFORCE ROSTER TAB -->
+        <div id="tab-workforce" class="admin-tab-panel hidden space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="staff-search" type="text" placeholder="Search name, ID, site..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm bg-white w-60 focus:outline-none focus:ring-2 focus:ring-saffron-500/40" />
+              </div>
+              <select id="staff-status-filter" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saffron-500/40">
+                <option value="All">All Statuses</option>
+                <option value="On Duty">On Duty</option>
+                <option value="Off Duty">Off Duty</option>
+                <option value="On Leave">On Leave</option>
+              </select>
+            </div>
+            <button id="add-staff-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Add Personnel</span>
+            </button>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">ID &amp; Name</th>
+                    <th class="py-3 px-4">Division &amp; Role</th>
+                    <th class="py-3 px-4">Assigned Site</th>
+                    <th class="py-3 px-4">Shift</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-staff-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. CAREERS & BRANCHES TAB -->
+        <div id="tab-careers" class="admin-tab-panel hidden space-y-8">
+          <div>
+            <h2 class="text-lg font-bold text-navy-900 mb-1">Job Applications</h2>
+            <p class="text-xs text-slate-500 mb-4">Candidates applying from the public website appear here automatically.</p>
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3 px-4">Candidate</th>
+                      <th class="py-3 px-4">Role Applied</th>
+                      <th class="py-3 px-4">City</th>
+                      <th class="py-3 px-4">Exp (Yrs)</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-apps-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-navy-900">Regional Branch Offices</h2>
+                <p class="text-xs text-slate-500">Add or remove office locations displayed on the public site.</p>
+              </div>
+              <button id="add-branch-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Branch</span>
+              </button>
+            </div>
+            <div id="admin-branches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          </div>
+        </div>
+
+        <!-- 6. SITE SETTINGS (CMS) TAB -->
+        <div id="tab-settings" class="admin-tab-panel hidden space-y-6 max-w-4xl">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <h2 class="text-lg font-bold text-navy-900 mb-1">Homepage Content &amp; Contact Settings</h2>
+            <p class="text-xs text-slate-500 mb-6">Changes saved here update the public website immediately.</p>
+            <form id="settings-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hero Badge Tagline</label>
+                  <input id="set-badge" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">24×7 Control Room Hotline</label>
+                  <input id="set-hotline" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hero Main Headline</label>
+                <input id="set-headline" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hero Subtitle</label>
+                <textarea id="set-subtext" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 resize-none"></textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Business Email</label>
+                  <input id="set-email" type="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">HQ Address</label>
+                  <input id="set-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40" />
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Hero KPI Counters</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Personnel</label>
+                    <input id="set-stat-personnel" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Clients</label>
+                    <input id="set-stat-clients" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Locations</label>
+                    <input id="set-stat-sites" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Retention</label>
+                    <input id="set-stat-retention" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+                <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span>Save Changes</span>
+                </button>
+                <button type="button" id="reset-demo-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 text-sm font-semibold transition">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  <span>Reset Demo Data</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+  
+  <div id="login-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/75 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl modal-enter">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-navy-900 text-saffron-400 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+          <div>
+            <h3 class="text-base font-extrabold text-navy-900">Admin Portal Sign In</h3>
+            <p class="text-xs text-slate-500">Bhadrakali Services Command Console</p>
+          </div>
+        </div>
+        <button id="login-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
+          <input id="login-email" type="email" placeholder="admin@bhadrakali.com" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <input id="login-password" type="password" placeholder="••••••••" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40" />
+        </div>
+        <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">Sign in with your configured <strong>ADMIN_EMAIL</strong> and <strong>ADMIN_PASSWORD</strong>.</div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold transition">Enter Admin Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Add/Edit Service Modal -->
+  <div id="service-editor-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl modal-enter max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="se-title" class="text-lg font-extrabold text-navy-900">Add New Service</h3>
+        <button id="se-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="service-editor-form" class="space-y-4">
+        <input type="hidden" id="se-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Service Title *</label>
+          <input id="se-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+            <select id="se-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="Security">Security</option>
+              <option value="Facility Mgmt">Facility Mgmt</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Staffing">Staffing</option>
+              <option value="Home Services">Home Services</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">SLA Target *</label>
+            <input id="se-sla" type="text" placeholder="e.g., 99.5% Uptime" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Image Preset</label>
+          <select id="se-image" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="security">Corporate Security Officer</option>
+            <option value="facility">Facility &amp; Housekeeping Team</option>
+            <option value="staffing">Staffing &amp; Engineering Team</option>
+            <option value="campus">Corporate Campus View</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Description *</label>
+          <textarea id="se-desc" rows="2" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Deliverables (one per line)</label>
+          <textarea id="se-features" rows="3" placeholder="24×7 Manned Guarding&#10;Control Room Monitoring" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm resize-none"></textarea>
+        </div>
+        <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input id="se-active" type="checkbox" checked class="w-4 h-4 rounded accent-saffron-600" />
+          <span>Visible on live website</span>
+        </label>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" id="se-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Add Personnel Modal -->
+  <div id="staff-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl modal-enter">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-navy-900">Add Workforce Personnel</h3>
+        <button id="sm-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="staff-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Employee Name *</label>
+          <input id="st-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Division *</label>
+            <select id="st-division" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="Security">Security</option>
+              <option value="Facility Mgmt">Facility Mgmt</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Staffing">Staffing</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Role *</label>
+            <input id="st-role" type="text" placeholder="e.g., Supervisor" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Assigned Client Site *</label>
+          <input id="st-site" type="text" placeholder="e.g., CyberTech Towers, Madhapur" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Shift</label>
+            <select id="st-shift" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="Day (08:00-20:00)">Day (08:00–20:00)</option>
+              <option value="Night (20:00-08:00)">Night (20:00–08:00)</option>
+              <option value="General (09:30-18:30)">General (09:30–18:30)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="st-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="On Duty">On Duty</option>
+              <option value="Off Duty">Off Duty</option>
+              <option value="On Leave">On Leave</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" id="sm-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-sm font-semibold">Add to Roster</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Add Branch Modal -->
+  <div id="branch-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl modal-enter">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-navy-900">Add Regional Branch</h3>
+        <button id="bm-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="branch-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">City *</label>
+          <input id="br-city" type="text" required placeholder="e.g., Vijayawada" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">State / Region *</label>
+          <input id="br-region" type="text" required placeholder="e.g., Andhra Pradesh" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Branch Lead *</label>
+          <input id="br-lead" type="text" required placeholder="e.g., Srinivas Rao" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Phone *</label>
+          <input id="br-phone" type="text" required placeholder="+91 866 248 XXXX" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" id="bm-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-sm font-semibold">Save Branch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. Inquiry Detail Modal -->
+  <div id="inq-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl modal-enter">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-navy-900">Inquiry Details</h3>
+        <button id="idm-close" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="idm-body" class="space-y-3 text-sm"></div>
+      <div class="pt-5 flex justify-end">
+        <button id="idm-ok" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-sm font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Confirmation Modal (replaces confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl modal-enter">
+      <h3 id="cm-title" class="text-base font-extrabold text-navy-900 mb-2">Confirm Action</h3>
+      <p id="cm-message" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="cm-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="cm-confirm" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IMAGE_ASSETS = {
+      campus: '/images/campus.jpg',
+      security: '/images/security.jpg',
+      facility: '/images/facility.jpg',
+      staffing: '/images/staffing.jpg'
+    };
+
+    let state = { user: null, settings: {}, services: [], inquiries: [], staff: [], applications: [], branches: [], auditLogs: [] };
+    let activeAdminTab = 'overview';
+    let revenueChart = null;
+    let workforceChart = null;
+    let confirmCallback = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(message, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = { success: 'bg-navy-900 text-white border-emerald-400/50', error: 'bg-rose-700 text-white border-rose-400/50', info: 'bg-slate-800 text-white border-saffron-400/50' };
+      el.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium ${styles[type] || styles.success}`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0 text-saffron-400"></i><span>${escapeHtml(message)}</span>`;
+      c.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3200);
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('cm-title').textContent = title;
+      document.getElementById('cm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function statusBadgeClass(status) {
+      return ({
+        'New': 'bg-saffron-100 text-saffron-700 border-saffron-200',
+        'Contacted': 'bg-sky-100 text-sky-700 border-sky-200',
+        'Quoted': 'bg-indigo-100 text-indigo-700 border-indigo-200',
+        'Closed': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+        'On Duty': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+        'Off Duty': 'bg-slate-100 text-slate-600 border-slate-200',
+        'On Leave': 'bg-rose-100 text-rose-700 border-rose-200',
+        'Shortlisted': 'bg-indigo-100 text-indigo-700 border-indigo-200',
+        'Interviewed': 'bg-sky-100 text-sky-700 border-sky-200',
+        'Hired': 'bg-emerald-100 text-emerald-700 border-emerald-200'
+      })[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options
+      });
+      if (res.status === 401 && url !== '/api/admin/login') {
+        document.getElementById('admin-view').classList.add('hidden');
+        document.getElementById('login-modal').classList.remove('hidden');
+        throw new Error('Session expired');
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    async function refreshDashboard() {
+      state = await api('/api/admin/dashboard');
+      updateBadges();
+      switchAdminTab(activeAdminTab, false);
+    }
+
+    function updateBadges() {
+      const newInq = (state.inquiries || []).filter(i => i.status === 'New').length;
+      const newApp = (state.applications || []).filter(a => a.status === 'New').length;
+      const sInq = document.getElementById('sidebar-inq-badge');
+      sInq.textContent = newInq; sInq.classList.toggle('hidden', newInq === 0);
+      const sApp = document.getElementById('sidebar-app-badge');
+      sApp.textContent = newApp; sApp.classList.toggle('hidden', newApp === 0);
+    }
+
+    function switchAdminTab(tab, updateNav = true) {
+      activeAdminTab = tab;
+      const titles = {
+        overview: 'Overview Dashboard',
+        services: 'Services CMS Manager',
+        inquiries: 'Client Inquiries & Leads',
+        workforce: 'Workforce Roster',
+        careers: 'Careers & Regional Branches',
+        settings: 'Site Settings & Security'
+      };
+      document.getElementById('admin-page-title').textContent = titles[tab] || 'Dashboard';
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      if (updateNav) {
+        document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.className = `admin-nav-btn w-full flex items-center ${btn.dataset.tab === 'inquiries' || btn.dataset.tab === 'careers' ? 'justify-between' : 'gap-3'} px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-saffron-500 text-navy-950 font-semibold shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`;
+        });
+      }
+      document.getElementById('admin-sidebar').classList.add('-translate-x-full');
+      document.getElementById('admin-sidebar-backdrop').classList.add('hidden');
+      if (tab === 'overview') renderOverview();
+      if (tab === 'services') renderServices();
+      if (tab === 'inquiries') renderInquiries();
+      if (tab === 'workforce') renderStaff();
+      if (tab === 'careers') renderCareersAndBranches();
+      if (tab === 'settings') populateSettings();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderOverview() {
+      const openInq = state.inquiries.filter(i => i.status !== 'Closed').length;
+      const newInq = state.inquiries.filter(i => i.status === 'New').length;
+      const onDuty = state.staff.filter(s => s.status === 'On Duty').length;
+      const activeSrv = state.services.filter(s => s.active).length;
+
+      document.getElementById('admin-kpi-grid').innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"><div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Deployed Workforce</span><div class="w-8 h-8 rounded-lg bg-navy-900/5 text-navy-900 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></div></div><div class="text-2xl font-extrabold text-navy-900 mt-2">${escapeHtml(state.settings.statPersonnel)}</div><div class="text-xs text-emerald-600 font-medium mt-1">${onDuty} of ${state.staff.length} roster on duty</div></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"><div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Open Inquiries</span><div class="w-8 h-8 rounded-lg bg-saffron-50 text-saffron-600 flex items-center justify-center"><i data-lucide="inbox" class="w-4 h-4"></i></div></div><div class="text-2xl font-extrabold text-navy-900 mt-2">${openInq}</div><div class="text-xs text-saffron-600 font-medium mt-1">${newInq} new awaiting response</div></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"><div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Active Service Lines</span><div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="briefcase" class="w-4 h-4"></i></div></div><div class="text-2xl font-extrabold text-navy-900 mt-2">${activeSrv} / ${state.services.length}</div><div class="text-xs text-slate-500 mt-1">PostgreSQL synced</div></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"><div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Regional Branches</span><div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="map-pin" class="w-4 h-4"></i></div></div><div class="text-2xl font-extrabold text-navy-900 mt-2">${state.branches.length}</div><div class="text-xs text-emerald-600 font-medium mt-1">All hubs operational</div></div>`;
+
+      document.getElementById('overview-recent-inquiries').innerHTML = state.inquiries.length
+        ? `<table class="w-full text-left border-collapse"><thead><tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100"><th class="py-2 pr-4">Company</th><th class="py-2 px-4">Service</th><th class="py-2 px-4">Headcount</th><th class="py-2 pl-4 text-right">Status</th></tr></thead><tbody class="divide-y divide-slate-100 text-sm">${state.inquiries.slice(0, 5).map(r => `<tr><td class="py-2.5 pr-4 font-semibold text-navy-900">${escapeHtml(r.company)} <span class="block text-xs font-normal text-slate-500">${escapeHtml(r.name)}</span></td><td class="py-2.5 px-4 text-slate-600">${escapeHtml(r.service)}</td><td class="py-2.5 px-4 text-slate-600">${escapeHtml(r.headcount || '—')}</td><td class="py-2.5 pl-4 text-right"><span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('')}</tbody></table>`
+        : `<p class="text-sm text-slate-500 py-4 text-center">No inquiries submitted yet.</p>`;
+
+      if (revenueChart) revenueChart.destroy();
+      revenueChart = new Chart(document.getElementById('revenue-chart').getContext('2d'), {
+        type: 'line',
+        data: { labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], datasets: [{ label: 'Revenue (₹ Lakhs)', data: [142, 151, 158, 169, 174, 188], borderColor: '#0B1F3A', backgroundColor: 'rgba(245, 158, 11, 0.16)', borderWidth: 2.5, fill: true, tension: 0.35, pointBackgroundColor: '#D97706', pointRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#F1F5F9' } }, x: { grid: { display: false } } } }
+      });
+      if (workforceChart) workforceChart.destroy();
+      workforceChart = new Chart(document.getElementById('workforce-chart').getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: ['Staffing', 'Security', 'Facility Mgmt', 'Engineering'], datasets: [{ data: [44, 28, 20, 8], backgroundColor: ['#0B1F3A', '#D97706', '#059669', '#2A5894'], borderWidth: 2, borderColor: '#FFFFFF' }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 14, font: { size: 11 } } } } }
+      });
+    }
+
+    function renderServices() {
+      const list = document.getElementById('admin-services-list');
+      list.innerHTML = state.services.map(srv => `
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <div class="relative h-36 bg-navy-900"><img src="${IMAGE_ASSETS[srv.imageKey] || IMAGE_ASSETS.campus}" class="w-full h-full object-cover ${srv.active ? '' : 'grayscale opacity-60'}" /><span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${srv.active ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-200'}">${srv.active ? 'LIVE' : 'HIDDEN'}</span></div>
+          <div class="p-4 flex flex-col flex-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-saffron-600">${escapeHtml(srv.category)}</div>
+            <h3 class="text-sm font-bold text-navy-900 mt-1">${escapeHtml(srv.name)}</h3>
+            <p class="text-xs text-slate-500 mt-1.5 flex-1">${escapeHtml(srv.description)}</p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <button data-toggle-srv="${escapeHtml(srv.id)}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50">${srv.active ? 'Hide' : 'Publish'}</button>
+              <div class="flex gap-1.5">
+                <button data-edit-srv="${escapeHtml(srv.id)}" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button data-del-srv="${escapeHtml(srv.id)}" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>`).join('');
+      list.querySelectorAll('[data-toggle-srv]').forEach(btn => btn.addEventListener('click', async () => {
+        const srv = state.services.find(s => s.id === btn.dataset.toggleSrv);
+        if (!srv) return;
+        await api(`/api/admin/services/${encodeURIComponent(srv.id)}`, { method: 'PUT', body: JSON.stringify({ ...srv, active: !srv.active }) });
+        await refreshDashboard();
+        showToast(`${srv.name} visibility updated.`, 'info');
+      }));
+      list.querySelectorAll('[data-edit-srv]').forEach(btn => btn.addEventListener('click', () => openServiceEditor(btn.dataset.editSrv)));
+      list.querySelectorAll('[data-del-srv]').forEach(btn => btn.addEventListener('click', () => {
+        const srv = state.services.find(s => s.id === btn.dataset.delSrv);
+        if (!srv) return;
+        openConfirm('Delete Service', `Remove "${srv.name}"?`, async () => {
+          await api(`/api/admin/services/${encodeURIComponent(srv.id)}`, { method: 'DELETE' });
+          await refreshDashboard();
+          showToast('Service deleted.', 'info');
+        });
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openServiceEditor(id = null) {
+      document.getElementById('service-editor-form').reset();
+      if (id) {
+        const srv = state.services.find(s => s.id === id); if (!srv) return;
+        document.getElementById('se-title').textContent = 'Edit Service';
+        document.getElementById('se-id').value = srv.id;
+        document.getElementById('se-name').value = srv.name;
+        document.getElementById('se-category').value = srv.category;
+        document.getElementById('se-sla').value = srv.sla;
+        document.getElementById('se-image').value = srv.imageKey || 'campus';
+        document.getElementById('se-desc').value = srv.description;
+        document.getElementById('se-features').value = (srv.features || []).join('
+');
+        document.getElementById('se-active').checked = srv.active;
+      } else {
+        document.getElementById('se-title').textContent = 'Add New Service';
+        document.getElementById('se-id').value = '';
+        document.getElementById('se-active').checked = true;
+      }
+      document.getElementById('service-editor-modal').classList.remove('hidden');
+    }
+
+    function renderInquiries() {
+      const q = document.getElementById('inq-search').value.trim().toLowerCase();
+      const filter = document.getElementById('inq-status-filter').value;
+      const rows = state.inquiries.filter(i => (filter === 'All' || i.status === filter) && (!q || [i.name, i.company, i.service, i.email, i.id].some(v => String(v || '').toLowerCase().includes(q))));
+      const tbody = document.getElementById('admin-inquiries-tbody');
+      tbody.innerHTML = rows.length ? rows.map(r => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-4"><div class="font-semibold text-navy-900">${escapeHtml(r.company)}</div><div class="text-xs text-slate-500">${escapeHtml(r.name)} · ${escapeHtml(r.phone)}</div></td>
+          <td class="py-3 px-4 text-slate-700">${escapeHtml(r.service)}</td>
+          <td class="py-3 px-4 text-slate-700">${escapeHtml(r.headcount || '—')}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(r.date)}</td>
+          <td class="py-3 px-4"><select data-inq-status="${escapeHtml(r.id)}" class="text-xs font-semibold px-2.5 py-1 rounded-full border ${statusBadgeClass(r.status)}">${['New', 'Contacted', 'Quoted', 'Closed'].map(st => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></td>
+          <td class="py-3 px-4 text-right"><button data-view-inq="${escapeHtml(r.id)}" class="p-1.5 rounded-lg bg-slate-100 mr-1"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button><button data-del-inq="${escapeHtml(r.id)}" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-10 text-center text-slate-500 text-sm">No inquiries match your filter.</td></tr>`;
+      tbody.querySelectorAll('[data-inq-status]').forEach(sel => sel.addEventListener('change', async () => {
+        await api(`/api/admin/inquiries/${encodeURIComponent(sel.dataset.inqStatus)}`, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });
+        await refreshDashboard();
+        showToast('Inquiry status updated.');
+      }));
+      tbody.querySelectorAll('[data-view-inq]').forEach(btn => btn.addEventListener('click', () => {
+        const item = state.inquiries.find(i => i.id === btn.dataset.viewInq); if (!item) return;
+        document.getElementById('idm-body').innerHTML = `<div class="flex justify-between pb-2 border-b"><span class="font-bold text-navy-900">${escapeHtml(item.company)}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusBadgeClass(item.status)}">${escapeHtml(item.status)}</span></div><p><strong>Contact:</strong> ${escapeHtml(item.name)}</p><p><strong>Email:</strong> ${escapeHtml(item.email)}</p><p><strong>Phone:</strong> ${escapeHtml(item.phone)}</p><p><strong>Service:</strong> ${escapeHtml(item.service)}</p><div class="bg-slate-50 p-3 rounded-xl border mt-2">${escapeHtml(item.message)}</div>`;
+        document.getElementById('inq-detail-modal').classList.remove('hidden');
+      }));
+      tbody.querySelectorAll('[data-del-inq]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.delInq;
+        openConfirm('Delete Inquiry', `Delete inquiry ${id}?`, async () => {
+          await api(`/api/admin/inquiries/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          await refreshDashboard();
+          showToast('Inquiry removed.', 'info');
+        });
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderStaff() {
+      const q = document.getElementById('staff-search').value.trim().toLowerCase();
+      const filter = document.getElementById('staff-status-filter').value;
+      const rows = state.staff.filter(s => (filter === 'All' || s.status === filter) && (!q || [s.name, s.id, s.site, s.role, s.division].some(v => String(v || '').toLowerCase().includes(q))));
+      const tbody = document.getElementById('admin-staff-tbody');
+      tbody.innerHTML = rows.length ? rows.map(s => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-4"><div class="font-semibold text-navy-900">${escapeHtml(s.name)}</div><div class="text-xs text-slate-500">${escapeHtml(s.id)}</div></td>
+          <td class="py-3 px-4"><div class="font-medium">${escapeHtml(s.role)}</div><div class="text-xs text-slate-500">${escapeHtml(s.division)}</div></td>
+          <td class="py-3 px-4">${escapeHtml(s.site)}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(s.shift)}</td>
+          <td class="py-3 px-4"><select data-staff-status="${escapeHtml(s.id)}" class="text-xs font-semibold px-2.5 py-1 rounded-full border ${statusBadgeClass(s.status)}">${['On Duty', 'Off Duty', 'On Leave'].map(st => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></td>
+          <td class="py-3 px-4 text-right"><button data-del-staff="${escapeHtml(s.id)}" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-10 text-center text-slate-500 text-sm">No personnel added yet.</td></tr>`;
+      tbody.querySelectorAll('[data-staff-status]').forEach(sel => sel.addEventListener('change', async () => {
+        await api(`/api/admin/staff/${encodeURIComponent(sel.dataset.staffStatus)}`, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });
+        await refreshDashboard();
+        showToast('Roster status updated.');
+      }));
+      tbody.querySelectorAll('[data-del-staff]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.delStaff;
+        openConfirm('Remove Personnel', `Remove ${id}?`, async () => {
+          await api(`/api/admin/staff/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          await refreshDashboard();
+          showToast('Personnel removed.', 'info');
+        });
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCareersAndBranches() {
+      const appBody = document.getElementById('admin-apps-tbody');
+      appBody.innerHTML = state.applications.length ? state.applications.map(a => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-4"><div class="font-semibold text-navy-900">${escapeHtml(a.name)}</div><div class="text-xs text-slate-500">${escapeHtml(a.phone)}</div></td>
+          <td class="py-3 px-4">${escapeHtml(a.role)}</td>
+          <td class="py-3 px-4">${escapeHtml(a.city)}</td>
+          <td class="py-3 px-4">${escapeHtml(a.exp)} yrs</td>
+          <td class="py-3 px-4"><select data-app-status="${escapeHtml(a.id)}" class="text-xs font-semibold px-2.5 py-1 rounded-full border ${statusBadgeClass(a.status)}">${['New', 'Shortlisted', 'Interviewed', 'Hired'].map(st => `<option value="${st}" ${a.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></td>
+          <td class="py-3 px-4 text-right"><button data-del-app="${escapeHtml(a.id)}" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-500 text-sm">No applications yet.</td></tr>`;
+      appBody.querySelectorAll('[data-app-status]').forEach(sel => sel.addEventListener('change', async () => {
+        await api(`/api/admin/applications/${encodeURIComponent(sel.dataset.appStatus)}`, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });
+        await refreshDashboard();
+        showToast('Application status updated.');
+      }));
+      appBody.querySelectorAll('[data-del-app]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.delApp;
+        openConfirm('Delete Application', `Remove ${id}?`, async () => {
+          await api(`/api/admin/applications/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          await refreshDashboard();
+          showToast('Application removed.', 'info');
+        });
+      }));
+
+      const brGrid = document.getElementById('admin-branches-grid');
+      brGrid.innerHTML = state.branches.map(b => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-start justify-between"><div><div class="text-sm font-bold text-navy-900">${escapeHtml(b.city)}</div><div class="text-xs text-slate-500">${escapeHtml(b.region)}</div></div><button data-del-branch="${escapeHtml(b.id)}" class="p-1 rounded-lg text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
+          <div class="mt-3 text-xs text-slate-600"><strong>Lead:</strong> ${escapeHtml(b.lead)}</div>
+          <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(b.phone)}</div>
+        </div>`).join('');
+      brGrid.querySelectorAll('[data-del-branch]').forEach(btn => btn.addEventListener('click', () => {
+        const b = state.branches.find(x => x.id === btn.dataset.delBranch); if (!b) return;
+        openConfirm('Remove Branch', `Remove ${b.city}?`, async () => {
+          await api(`/api/admin/branches/${encodeURIComponent(b.id)}`, { method: 'DELETE' });
+          await refreshDashboard();
+          showToast('Branch removed.', 'info');
+        });
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function populateSettings() {
+      const s = state.settings;
+      document.getElementById('set-badge').value = s.badge || '';
+      document.getElementById('set-hotline').value = s.hotline || '';
+      document.getElementById('set-headline').value = s.headline || '';
+      document.getElementById('set-subtext').value = s.subtext || '';
+      document.getElementById('set-email').value = s.email || '';
+      document.getElementById('set-address').value = s.address || '';
+      document.getElementById('set-stat-personnel').value = s.statPersonnel || '';
+      document.getElementById('set-stat-clients').value = s.statClients || '';
+      document.getElementById('set-stat-sites').value = s.statSites || '';
+      document.getElementById('set-stat-retention').value = s.statRetention || '';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) lucide.createIcons();
+      // Hide reset-demo button in production
+      const resetBtn = document.getElementById('reset-demo-btn');
+      if (resetBtn) resetBtn.classList.add('hidden');
+
+      try {
+        state = await api('/api/admin/dashboard');
+        document.getElementById('login-modal').classList.add('hidden');
+        document.getElementById('admin-view').classList.remove('hidden');
+        updateBadges();
+        switchAdminTab(activeAdminTab);
+      } catch {
+        // Not signed in yet; show login modal
+      }
+
+      document.getElementById('login-close').addEventListener('click', () => { window.location.href = '/'; });
+      document.getElementById('back-to-site-btn').addEventListener('click', () => { window.location.href = '/'; });
+
+      document.getElementById('login-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        try {
+          await api('/api/admin/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: document.getElementById('login-email').value.trim(),
+              password: document.getElementById('login-password').value
+            })
+          });
+          document.getElementById('login-modal').classList.add('hidden');
+          document.getElementById('admin-view').classList.remove('hidden');
+          await refreshDashboard();
+          showToast('Signed in securely.');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+        await api('/api/admin/logout', { method: 'POST' }).catch(() => {});
+        window.location.href = '/';
+      });
+
+      document.getElementById('admin-sidebar-open').addEventListener('click', () => {
+        document.getElementById('admin-sidebar').classList.remove('-translate-x-full');
+        document.getElementById('admin-sidebar-backdrop').classList.remove('hidden');
+      });
+      document.getElementById('admin-sidebar-close').addEventListener('click', () => {
+        document.getElementById('admin-sidebar').classList.add('-translate-x-full');
+        document.getElementById('admin-sidebar-backdrop').classList.add('hidden');
+      });
+      document.getElementById('admin-sidebar-backdrop').addEventListener('click', () => {
+        document.getElementById('admin-sidebar').classList.add('-translate-x-full');
+        document.getElementById('admin-sidebar-backdrop').classList.add('hidden');
+      });
+      document.querySelectorAll('.admin-nav-btn').forEach(btn => btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab)));
+      document.querySelectorAll('[data-jump-tab]').forEach(btn => btn.addEventListener('click', () => switchAdminTab(btn.dataset.jumpTab)));
+
+      document.getElementById('add-service-btn').addEventListener('click', () => openServiceEditor(null));
+      document.getElementById('se-close').addEventListener('click', () => document.getElementById('service-editor-modal').classList.add('hidden'));
+      document.getElementById('se-cancel').addEventListener('click', () => document.getElementById('service-editor-modal').classList.add('hidden'));
+      document.getElementById('service-editor-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const id = document.getElementById('se-id').value;
+        const payload = {
+          name: document.getElementById('se-name').value.trim(),
+          category: document.getElementById('se-category').value,
+          sla: document.getElementById('se-sla').value.trim(),
+          imageKey: document.getElementById('se-image').value,
+          description: document.getElementById('se-desc').value.trim(),
+          features: document.getElementById('se-features').value.split('
+').map(x => x.trim()).filter(Boolean),
+          active: document.getElementById('se-active').checked
+        };
+        if (id) await api(`/api/admin/services/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) });
+        else await api('/api/admin/services', { method: 'POST', body: JSON.stringify(payload) });
+        document.getElementById('service-editor-modal').classList.add('hidden');
+        await refreshDashboard();
+        showToast('Service saved to PostgreSQL.');
+      });
+
+      document.getElementById('inq-search').addEventListener('input', renderInquiries);
+      document.getElementById('inq-status-filter').addEventListener('change', renderInquiries);
+      document.getElementById('export-inquiries-btn').addEventListener('click', () => {
+        const headers = ['ID', 'Company', 'Name', 'Email', 'Phone', 'Service', 'Headcount', 'Date', 'Status', 'Message'];
+        const rows = state.inquiries.map(i => [i.id, i.company, i.name, i.email, i.phone, i.service, i.headcount, i.date, i.status, i.message].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([[headers.join(','), ...rows].join('
+')], { type: 'text/csv' }));
+        a.download = 'bhadrakali_inquiries.csv';
+        a.click();
+      });
+      document.getElementById('idm-close').addEventListener('click', () => document.getElementById('inq-detail-modal').classList.add('hidden'));
+      document.getElementById('idm-ok').addEventListener('click', () => document.getElementById('inq-detail-modal').classList.add('hidden'));
+
+      document.getElementById('staff-search').addEventListener('input', renderStaff);
+      document.getElementById('staff-status-filter').addEventListener('change', renderStaff);
+      document.getElementById('add-staff-btn').addEventListener('click', () => { document.getElementById('staff-form').reset(); document.getElementById('staff-modal').classList.remove('hidden'); });
+      document.getElementById('sm-close').addEventListener('click', () => document.getElementById('staff-modal').classList.add('hidden'));
+      document.getElementById('sm-cancel').addEventListener('click', () => document.getElementById('staff-modal').classList.add('hidden'));
+      document.getElementById('staff-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        await api('/api/admin/staff', { method: 'POST', body: JSON.stringify({ name: document.getElementById('st-name').value.trim(), division: document.getElementById('st-division').value, role: document.getElementById('st-role').value.trim(), site: document.getElementById('st-site').value.trim(), shift: document.getElementById('st-shift').value, status: document.getElementById('st-status').value }) });
+        document.getElementById('staff-modal').classList.add('hidden');
+        await refreshDashboard();
+        showToast('Personnel added.');
+      });
+
+      document.getElementById('add-branch-btn').addEventListener('click', () => { document.getElementById('branch-form').reset(); document.getElementById('branch-modal').classList.remove('hidden'); });
+      document.getElementById('bm-close').addEventListener('click', () => document.getElementById('branch-modal').classList.add('hidden'));
+      document.getElementById('bm-cancel').addEventListener('click', () => document.getElementById('branch-modal').classList.add('hidden'));
+      document.getElementById('branch-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        await api('/api/admin/branches', { method: 'POST', body: JSON.stringify({ city: document.getElementById('br-city').value.trim(), region: document.getElementById('br-region').value.trim(), lead: document.getElementById('br-lead').value.trim(), phone: document.getElementById('br-phone').value.trim() }) });
+        document.getElementById('branch-modal').classList.add('hidden');
+        await refreshDashboard();
+        showToast('Branch added.');
+      });
+
+      document.getElementById('settings-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({
+          badge: document.getElementById('set-badge').value.trim(),
+          hotline: document.getElementById('set-hotline').value.trim(),
+          headline: document.getElementById('set-headline').value.trim(),
+          subtext: document.getElementById('set-subtext').value.trim(),
+          email: document.getElementById('set-email').value.trim(),
+          address: document.getElementById('set-address').value.trim(),
+          statPersonnel: document.getElementById('set-stat-personnel').value.trim(),
+          statClients: document.getElementById('set-stat-clients').value.trim(),
+          statSites: document.getElementById('set-stat-sites').value.trim(),
+          statRetention: document.getElementById('set-stat-retention').value.trim()
+        })});
+        await refreshDashboard();
+        showToast('Site settings saved to PostgreSQL!');
+      });
+
+      document.getElementById('cm-cancel').addEventListener('click', () => { document.getElementById('confirm-modal').classList.add('hidden'); confirmCallback = null; });
+      document.getElementById('cm-confirm').addEventListener('click', () => { const fn = confirmCallback; document.getElementById('confirm-modal').classList.add('hidden'); confirmCallback = null; if (fn) fn(); });
+    });
+  </script>
+</body>
+</html>

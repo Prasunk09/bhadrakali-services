@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhadrakali Services — Integrated Workforce, Security & Facility Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              950: '#071426',
+              900: '#0B1F3A',
+              800: '#132E52',
+              700: '#1D4170',
+              600: '#2A5894'
+            },
+            saffron: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              200: '#FDE68A',
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .hero-overlay {
+      background: linear-gradient(95deg, rgba(7, 20, 38, 0.94) 0%, rgba(11, 31, 58, 0.84) 48%, rgba(11, 31, 58, 0.42) 100%);
+    }
+    @media (max-width: 768px) {
+      .hero-overlay {
+        background: linear-gradient(180deg, rgba(7, 20, 38, 0.92) 0%, rgba(11, 31, 58, 0.86) 65%, rgba(11, 31, 58, 0.72) 100%);
+      }
+    }
+    .card-hover {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 35px -15px rgba(11, 31, 58, 0.16);
+      border-color: rgba(217, 119, 6, 0.35);
+    }
+    .toast-enter {
+      animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-enter {
+      animation: fadeScale 0.2s ease-out;
+    }
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    /* Subtle scrollbar for admin sidebar & tables */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="public-view" class="min-h-screen flex flex-col">
+
+    <!-- Top Utility Bar -->
+    <div class="bg-navy-950 text-slate-300 text-xs py-2 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-4">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            24×7 Control Room: <strong id="top-hotline" class="text-white font-medium">+91 40 4850 2470</strong>
+          </span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-slate-400">
+            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+            <span id="top-email">info@bhadrakaliservices.in</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="hidden md:inline text-slate-400">PSARA &amp; ISO 9001:2015 Aligned</span>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Sticky Navbar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 md:h-20">
+          <!-- Logo -->
+          <a href="#home" class="flex items-center gap-2.5 shrink-0 group">
+            <div class="w-10 h-10 rounded-xl bg-navy-900 flex items-center justify-center shadow-md group-hover:bg-navy-800 transition">
+              <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 3L5 8.5V17.5C5 25.1 10.6 31.8 18 33.5C25.4 31.8 31 25.1 31 17.5V8.5L18 3Z" stroke="#F59E0B" stroke-width="2.2" fill="rgba(245,158,11,0.14)"/>
+                <path d="M18 10L12 18H17L15.5 26L24 16H18.5L18 10Z" fill="#FBBF24"/>
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <span class="block text-base md:text-lg font-extrabold tracking-tight text-navy-900">BHADRAKALI</span>
+              <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-saffron-600 -mt-0.5">Services Pvt. Ltd.</span>
+            </div>
+          </a>
+
+          <!-- Desktop Nav -->
+          <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600">
+            <a href="#home" class="hover:text-navy-900 transition">Home</a>
+            <a href="#services" class="hover:text-navy-900 transition">Services</a>
+            <a href="#technology" class="hover:text-navy-900 transition">Technology</a>
+            <a href="#industries" class="hover:text-navy-900 transition">Industries</a>
+            <a href="#contact" class="hover:text-navy-900 transition">Contact</a>
+          </nav>
+
+          <!-- Desktop Actions -->
+          <div class="hidden md:flex items-center gap-2.5">
+            <a href="#contact" data-quote-trigger class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-navy-900 hover:bg-navy-800 shadow-sm transition">
+              <span>Request Quote</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" aria-label="Open menu" class="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-2 shadow-lg">
+        <a href="#home" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Home</a>
+        <a href="#services" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Services</a>
+        <a href="#technology" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Technology</a>
+        <a href="#industries" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Industries</a>
+        <a href="#contact" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Contact</a>
+        <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
+          <a href="#contact" data-quote-trigger class="mobile-nav-link w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-navy-900 hover:bg-navy-800">
+            <span>Request Corporate Quote</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative overflow-hidden bg-navy-950">
+      <img
+        id="hero-bg-img" src=""
+        alt="Modern corporate campus protected and managed by Bhadrakali Services"
+        class="absolute inset-0 w-full h-full object-cover object-center"
+      />
+      <div class="hero-overlay absolute inset-0"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-saffron-200 text-xs font-semibold mb-6">
+            <i data-lucide="award" class="w-3.5 h-3.5 text-saffron-400"></i>
+            <span id="hero-badge">Empowering Workplaces Across India</span>
+          </div>
+          <h1 id="hero-headline" class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-[1.1] mb-5">
+            Trusted Workforce. Smarter Facilities. Stronger Protection.
+          </h1>
+          <p id="hero-subtext" class="text-base sm:text-lg text-slate-200 leading-relaxed mb-8 max-w-xl">
+            End-to-end manpower solutions spanning PSARA-compliant security, integrated facility management, MEP engineering, general &amp; IT staffing, and on-demand home services — backed by digital attendance and a 24×7 command center.
+          </p>
+          <div class="flex flex-wrap items-center gap-3.5">
+            <a href="#contact" data-quote-trigger class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-navy-950 font-bold text-sm shadow-lg shadow-saffron-500/20 transition">
+              <span>Get a Custom Proposal</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+            <a href="#services" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm font-semibold text-sm transition">
+              <span>Explore Services</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Live KPI Bar (CMS-Driven) -->
+        <div class="mt-12 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-5xl">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5">
+            <div id="stat-personnel" class="text-2xl sm:text-3xl font-extrabold text-white">12,500+</div>
+            <div class="text-xs sm:text-sm text-slate-300 mt-1">Deployed Personnel</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5">
+            <div id="stat-clients" class="text-2xl sm:text-3xl font-extrabold text-saffron-400">420+</div>
+            <div class="text-xs sm:text-sm text-slate-300 mt-1">Enterprise Clients</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5">
+            <div id="stat-sites" class="text-2xl sm:text-3xl font-extrabold text-white">680+</div>
+            <div class="text-xs sm:text-sm text-slate-300 mt-1">Managed Locations</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5">
+            <div id="stat-retention" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">96.4%</div>
+            <div class="text-xs sm:text-sm text-slate-300 mt-1">Client Retention Rate</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST BAR -->
+    <section class="bg-white border-b border-slate-200 py-5 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-4 text-xs sm:text-sm font-semibold text-slate-500">
+        <span class="inline-flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-navy-700"></i> 100% Statutory Compliance (PF / ESI / PT)</span>
+        <span class="inline-flex items-center gap-2"><i data-lucide="badge-check" class="w-4 h-4 text-saffron-600"></i> Background-Verified Workforce</span>
+        <span class="inline-flex items-center gap-2"><i data-lucide="radar" class="w-4 h-4 text-emerald-600"></i> Geo-Fenced Live Attendance</span>
+        <span class="inline-flex items-center gap-2"><i data-lucide="headphones" class="w-4 h-4 text-navy-700"></i> 24×7 Rapid Response Desk</span>
+      </div>
+    </section>
+
+    <!-- CORE SERVICES SECTION -->
+    <section id="services" class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-saffron-600">Our Service Divisions</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-navy-900 mt-2 tracking-tight">Integrated Solutions Under One Roof</h2>
+          <p class="text-slate-600 mt-2.5 max-w-2xl text-sm sm:text-base">Tailored manpower, technical maintenance, and security verticals designed for corporate offices, IT parks, factories, hospitals, and residential communities.</p>
+        </div>
+        <div id="service-filters" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- TECHNOLOGY & DIGITAL EDGE -->
+    <section id="technology" class="bg-navy-900 text-white py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-5">
+            <span class="text-xs font-bold uppercase tracking-[0.18em] text-saffron-400">Technology &amp; Governance</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold mt-2 tracking-tight leading-tight">Digitally Managed Operations. Zero Blind Spots.</h2>
+            <p class="text-slate-300 mt-4 text-sm sm:text-base leading-relaxed">
+              Every guard, technician, and housekeeping associate operates on a unified digital platform — giving facility heads real-time attendance visibility, transparent SLA audits, and faster incident response.
+            </p>
+            <div class="mt-8 space-y-2.5" id="tech-tabs"></div>
+          </div>
+          <div class="lg:col-span-7">
+            <div id="tech-preview" class="bg-navy-800/80 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INDUSTRIES SERVED & REGIONAL FOOTPRINT -->
+    <section id="industries" class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-[0.18em] text-saffron-600">Sectors &amp; Reach</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-navy-900 mt-2 tracking-tight">Built for High-Compliance Environments</h2>
+        <p class="text-slate-600 mt-2.5 text-sm sm:text-base">From Hyderabad's HITEC City corridor to industrial hubs across India, our regional teams deliver consistent SOPs and rapid replacement guarantees.</p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-14">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-center card-hover">
+          <div class="w-11 h-11 rounded-xl bg-navy-900/5 text-navy-900 flex items-center justify-center mx-auto mb-3"><i data-lucide="building-2" class="w-5 h-5"></i></div>
+          <div class="text-sm font-bold text-navy-900">IT Parks &amp; Offices</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-center card-hover">
+          <div class="w-11 h-11 rounded-xl bg-navy-900/5 text-navy-900 flex items-center justify-center mx-auto mb-3"><i data-lucide="factory" class="w-5 h-5"></i></div>
+          <div class="text-sm font-bold text-navy-900">Manufacturing</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-center card-hover">
+          <div class="w-11 h-11 rounded-xl bg-navy-900/5 text-navy-900 flex items-center justify-center mx-auto mb-3"><i data-lucide="heart-pulse" class="w-5 h-5"></i></div>
+          <div class="text-sm font-bold text-navy-900">Healthcare</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-center card-hover">
+          <div class="w-11 h-11 rounded-xl bg-navy-900/5 text-navy-900 flex items-center justify-center mx-auto mb-3"><i data-lucide="landmark" class="w-5 h-5"></i></div>
+          <div class="text-sm font-bold text-navy-900">Banking &amp; BFSI</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-center card-hover">
+          <div class="w-11 h-11 rounded-xl bg-navy-900/5 text-navy-900 flex items-center justify-center mx-auto mb-3"><i data-lucide="shopping-bag" class="w-5 h-5"></i></div>
+          <div class="text-sm font-bold text-navy-900">Retail &amp; Malls</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-center card-hover">
+          <div class="w-11 h-11 rounded-xl bg-navy-900/5 text-navy-900 flex items-center justify-center mx-auto mb-3"><i data-lucide="home" class="w-5 h-5"></i></div>
+          <div class="text-sm font-bold text-navy-900">Townships</div>
+        </div>
+      </div>
+
+      <!-- Regional Branches Snapshot -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-navy-900">Regional Offices &amp; Recruitment Centers</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Pan-India operations &amp; recruitment hubs</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="branch-count-pill">8 Active Hubs</span>
+          </span>
+        </div>
+        <div id="public-branches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="bg-slate-100/80 border-y border-slate-200 py-14 sm:py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-saffron-600">Client Voices</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1.5 tracking-tight">Trusted by Operations Leaders</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center gap-0.5 text-saffron-500 mb-3">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">"Bhadrakali Services transformed our 4-lakh sq. ft. IT campus housekeeping and security operations. Their geo-tagged attendance dashboard cut billing disputes to zero."</p>
+            <div class="border-t border-slate-100 pt-3">
+              <div class="text-sm font-bold text-navy-900">Rajeshwar Rao</div>
+              <div class="text-xs text-slate-500">VP Facilities, CyberTech Towers, Hyderabad</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center gap-0.5 text-saffron-500 mb-3">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">"We scaled 180 warehouse associates before festive season in under 10 days. Every candidate arrived KYC-verified with PF and ESI documentation ready."</p>
+            <div class="border-t border-slate-100 pt-3">
+              <div class="text-sm font-bold text-navy-900">Meenakshi Sundaram</div>
+              <div class="text-xs text-slate-500">Head of HR, Deccan Logistics Hub, Bengaluru</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center gap-0.5 text-saffron-500 mb-3">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">"Their MEP technicians keep our HVAC and fire safety panels running at 99.8% uptime. The 24×7 control room responds within minutes on night shifts."</p>
+            <div class="border-t border-slate-100 pt-3">
+              <div class="text-sm font-bold text-navy-900">Dr. Kavitha Reddy</div>
+              <div class="text-xs text-slate-500">Operations Director, Sri Sai Multi-Specialty Hospital</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT / QUOTE & CAREERS SECTION -->
+    <section id="contact" class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-5">
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-saffron-600">Connect With Us</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-navy-900 mt-2 tracking-tight">Ready to Strengthen Your Workforce?</h2>
+          <p class="text-slate-600 mt-3 text-sm sm:text-base leading-relaxed">
+            Request a tailored facility, security, or staffing proposal — or apply to join our growing team. Our operations desk responds promptly to all corporate and career enquiries.
+          </p>
+
+          <div class="mt-8 space-y-4">
+            <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-white border border-slate-200">
+              <div class="w-10 h-10 rounded-xl bg-navy-900 text-saffron-400 flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Corporate Headquarters</div>
+                <div id="contact-address" class="text-sm font-semibold text-navy-900 mt-0.5">Plot 42, Jubilee Enclave, Madhapur, Hyderabad, Telangana - 500081</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-white border border-slate-200">
+              <div class="w-10 h-10 rounded-xl bg-navy-900 text-saffron-400 flex items-center justify-center shrink-0"><i data-lucide="phone-call" class="w-5 h-5"></i></div>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">24×7 Control Room &amp; Sales</div>
+                <div id="contact-hotline" class="text-sm font-semibold text-navy-900 mt-0.5">+91 40 4850 2470</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-white border border-slate-200">
+              <div class="w-10 h-10 rounded-xl bg-navy-900 text-saffron-400 flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-5 h-5"></i></div>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Business Enquiries</div>
+                <div id="contact-email" class="text-sm font-semibold text-navy-900 mt-0.5">info@bhadrakaliservices.in</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <!-- Form Tabs -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 mb-6 w-full sm:w-auto">
+              <button id="tab-quote-btn" class="flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold bg-white text-navy-900 shadow-sm transition">Request Corporate Quote</button>
+              <button id="tab-career-btn" class="flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy-900 transition">Apply for a Job</button>
+            </div>
+
+            <!-- Corporate Quote Form -->
+            <form id="quote-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name *</label>
+                  <input id="q-name" type="text" required placeholder="e.g., Ramesh Naidu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Company / Organization *</label>
+                  <input id="q-company" type="text" required placeholder="e.g., Apex Tech Park" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Work Email *</label>
+                  <input id="q-email" type="email" required placeholder="name@company.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number *</label>
+                  <input id="q-phone" type="tel" required placeholder="+91 98XXX XXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Service Required *</label>
+                  <select id="q-service" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Estimated Headcount</label>
+                  <input id="q-headcount" type="number" min="1" placeholder="e.g., 25" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Location &amp; Requirements *</label>
+                <textarea id="q-message" rows="3" required placeholder="Share your site location, shift timings, and SLA expectations..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500 resize-none"></textarea>
+              </div>
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm shadow-sm transition">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Submit Quote Request</span>
+              </button>
+            </form>
+
+            <!-- Careers Application Form -->
+            <form id="career-form" class="hidden space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Candidate Name *</label>
+                  <input id="c-name" type="text" required placeholder="e.g., Venkat Kumar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mobile Number *</label>
+                  <input id="c-phone" type="tel" required placeholder="+91 98XXX XXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Preferred Role *</label>
+                  <select id="c-role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500">
+                    <option value="Security Guard / Supervisor">Security Guard / Supervisor</option>
+                    <option value="Housekeeping Associate">Housekeeping Associate</option>
+                    <option value="MEP / HVAC Technician">MEP / HVAC Technician</option>
+                    <option value="Site Operations Manager">Site Operations Manager</option>
+                    <option value="IT / Recruitment Specialist">IT / Recruitment Specialist</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Preferred City *</label>
+                  <input id="c-city" type="text" required placeholder="e.g., Hyderabad" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Years of Experience *</label>
+                  <input id="c-exp" type="number" min="0" max="40" required placeholder="e.g., 3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email (Optional)</label>
+                  <input id="c-email" type="email" placeholder="candidate@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saffron-500/40 focus:border-saffron-500" />
+                </div>
+              </div>
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-navy-950 font-bold text-sm shadow-sm transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Submit Job Application</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-navy-950 text-slate-400 mt-auto border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div class="sm:col-span-2 lg:col-span-1">
+            <div class="flex items-center gap-2.5 mb-3">
+              <div class="w-9 h-9 rounded-lg bg-navy-800 border border-saffron-500/30 flex items-center justify-center">
+                <svg viewBox="0 0 36 36" class="w-5 h-5" fill="none">
+                  <path d="M18 3L5 8.5V17.5C5 25.1 10.6 31.8 18 33.5C25.4 31.8 31 25.1 31 17.5V8.5L18 3Z" stroke="#F59E0B" stroke-width="2.2" fill="rgba(245,158,11,0.14)"/>
+                  <path d="M18 10L12 18H17L15.5 26L24 16H18.5L18 10Z" fill="#FBBF24"/>
+                </svg>
+              </div>
+              <span class="text-white font-extrabold tracking-tight">BHADRAKALI SERVICES</span>
+            </div>
+            <p class="text-xs leading-relaxed text-slate-400">Integrated manpower, PSARA-aligned security, facility management, engineering maintenance, and staffing solutions engineered for modern enterprises.</p>
+          </div>
+          <div>
+            <h4 class="text-white text-xs font-bold uppercase tracking-wider mb-3">Services</h4>
+            <ul class="space-y-2 text-xs">
+              <li><a href="#services" class="hover:text-saffron-400 transition">Security &amp; Surveillance</a></li>
+              <li><a href="#services" class="hover:text-saffron-400 transition">Integrated Facility Management</a></li>
+              <li><a href="#services" class="hover:text-saffron-400 transition">Engineering &amp; MEP Maintenance</a></li>
+              <li><a href="#services" class="hover:text-saffron-400 transition">General &amp; IT Staffing</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-white text-xs font-bold uppercase tracking-wider mb-3">Company</h4>
+            <ul class="space-y-2 text-xs">
+              <li><a href="#technology" class="hover:text-saffron-400 transition">Digital Platform</a></li>
+              <li><a href="#industries" class="hover:text-saffron-400 transition">Industries &amp; Branches</a></li>
+              <li><a href="#contact" class="hover:text-saffron-400 transition">Careers</a></li>
+              <li><a href="#contact" data-quote-trigger class="hover:text-saffron-400 transition">Request a Quote</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-white text-xs font-bold uppercase tracking-wider mb-3">24×7 Desk</h4>
+            <p id="footer-hotline" class="text-sm font-bold text-white">+91 40 4850 2470</p>
+            <p id="footer-email" class="text-xs text-slate-400 mt-1">info@bhadrakaliservices.in</p>
+            <p id="footer-address" class="text-xs text-slate-500 mt-2">Plot 42, Jubilee Enclave, Madhapur, Hyderabad, Telangana - 500081</p>
+          </div>
+        </div>
+        <div class="border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <span>© 2026 Bhadrakali Services Pvt. Ltd. All rights reserved.</span>
+          <span>Integrated Workforce, Security &amp; Facility Management.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <div id="service-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl modal-enter max-h-[90vh] flex flex-col">
+      <div class="relative h-52 bg-navy-900 shrink-0">
+        <img id="sdm-img" src="" alt="" class="w-full h-full object-cover" />
+        <button id="sdm-close" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-navy-900 flex items-center justify-center shadow">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <span id="sdm-category" class="absolute bottom-4 left-5 px-3 py-1 rounded-full bg-saffron-500 text-navy-950 text-xs font-bold"></span>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <h3 id="sdm-title" class="text-xl font-extrabold text-navy-900"></h3>
+        <p id="sdm-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Key Deliverables</h4>
+          <ul id="sdm-features" class="space-y-1.5 text-sm text-slate-700"></ul>
+        </div>
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Standard SLA</span>
+            <span id="sdm-sla" class="text-sm font-bold text-emerald-700"></span>
+          </div>
+          <button id="sdm-enquire-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition">
+            <span>Request Proposal</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  <script>
+    const IMAGE_ASSETS = {
+      campus: '/images/campus.jpg',
+      security: '/images/security.jpg',
+      facility: '/images/facility.jpg',
+      staffing: '/images/staffing.jpg'
+    };
+
+    const TECH_PILLARS = [
+      { id: 'kyc', title: 'Digital KYC Mobile Onboarding', subtitle: 'Paperless joining in under 5 minutes', icon: 'fingerprint',
+        bullets: ['Instant Aadhaar, PAN & police-verification tracking', 'Automated bank account & UAN / ESIC generation', 'Digital ID card & uniform issuance log'],
+        metrics: [{ label: 'Onboarding Time', value: '4.2 min' }, { label: 'Verified Profiles', value: '100%' }, { label: 'Error Reduction', value: '-82%' }] },
+      { id: 'attendance', title: 'Geo-Tagged & Geo-Fenced Attendance', subtitle: 'Zero proxy punching across every shift', icon: 'map-pin',
+        bullets: ['Selfie + GPS boundary lock at assigned client gates', 'Real-time shift shortage alerts to area supervisors', 'Direct integration with monthly billing & payroll'],
+        metrics: [{ label: 'On-Time Check-In', value: '98.1%' }, { label: 'Active Geo-Fences', value: '680+' }, { label: 'Billing Accuracy', value: '99.7%' }] },
+      { id: 'ess', title: 'Digital Employee Self-Service (ESS)', subtitle: 'Transparent payslips & welfare access', icon: 'smartphone',
+        bullets: ['Downloadable payslips, PF statements & Form 16', 'One-tap leave requests & shift roster view', 'Direct grievance redressal & SOS button'],
+        metrics: [{ label: 'App Adoption', value: '94%' }, { label: 'Query Resolution', value: '< 12 hrs' }, { label: 'Payslip On-Time', value: '100%' }] },
+      { id: 'command', title: '24×7 Control Room & Command Center', subtitle: 'Always-on supervision & rapid escalation', icon: 'radar',
+        bullets: ['Round-the-clock night-patrol check calls & incident log', 'CCTV health monitoring for integrated security sites', 'Dedicated rapid-response field officers across zones'],
+        metrics: [{ label: 'Response SLA', value: '15 min' }, { label: 'Monitoring', value: '24×7×365' }, { label: 'Escalation Nodes', value: '8 Hubs' }] }
+    ];
+
+    let state = { settings: {}, services: [], branches: [] };
+    let activeServiceFilter = 'All';
+    let activeTechId = 'kyc';
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(message, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium ${type === 'error' ? 'bg-rose-700 text-white border-rose-400/50' : 'bg-navy-900 text-white border-emerald-400/50'}`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0 text-saffron-400"></i><span>${escapeHtml(message)}</span>`;
+      c.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3500);
+    }
+
+    function switchContactTab(tab) {
+      const qBtn = document.getElementById('tab-quote-btn');
+      const cBtn = document.getElementById('tab-career-btn');
+      const qForm = document.getElementById('quote-form');
+      const cForm = document.getElementById('career-form');
+      if (tab === 'quote') {
+        qBtn.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold bg-white text-navy-900 shadow-sm transition';
+        cBtn.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy-900 transition';
+        qForm.classList.remove('hidden'); cForm.classList.add('hidden');
+      } else {
+        cBtn.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold bg-white text-navy-900 shadow-sm transition';
+        qBtn.className = 'flex-1 sm:flex-initial px-5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy-900 transition';
+        cForm.classList.remove('hidden'); qForm.classList.add('hidden');
+      }
+    }
+
+    function renderPublicSite() {
+      const heroImg = document.getElementById('hero-bg-img');
+      if (heroImg) heroImg.src = IMAGE_ASSETS.campus;
+      const s = state.settings;
+      if (s.hotline) {
+        ['top-hotline', 'contact-hotline', 'footer-hotline'].forEach(id => document.getElementById(id).textContent = s.hotline);
+      }
+      if (s.email) {
+        ['top-email', 'contact-email', 'footer-email'].forEach(id => document.getElementById(id).textContent = s.email);
+      }
+      if (s.address) {
+        ['contact-address', 'footer-address'].forEach(id => document.getElementById(id).textContent = s.address);
+      }
+      if (s.badge) document.getElementById('hero-badge').textContent = s.badge;
+      if (s.headline) document.getElementById('hero-headline').textContent = s.headline;
+      if (s.subtext) document.getElementById('hero-subtext').textContent = s.subtext;
+      if (s.statPersonnel) document.getElementById('stat-personnel').textContent = s.statPersonnel;
+      if (s.statClients) document.getElementById('stat-clients').textContent = s.statClients;
+      if (s.statSites) document.getElementById('stat-sites').textContent = s.statSites;
+      if (s.statRetention) document.getElementById('stat-retention').textContent = s.statRetention;
+
+      const cats = ['All', 'Security', 'Facility Mgmt', 'Engineering', 'Staffing', 'Home Services'];
+      const wrap = document.getElementById('service-filters');
+      wrap.innerHTML = cats.map(cat => `<button data-filter="${escapeHtml(cat)}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${activeServiceFilter === cat ? 'bg-navy-900 text-white border-navy-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-navy-900/30'}">${escapeHtml(cat)}</button>`).join('');
+      wrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { activeServiceFilter = btn.dataset.filter; renderPublicSite(); }));
+
+      const grid = document.getElementById('services-grid');
+      const visible = (state.services || []).filter(x => activeServiceFilter === 'All' || x.category === activeServiceFilter);
+      grid.innerHTML = visible.length ? visible.map(srv => `
+        <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col card-hover">
+          <div class="relative h-48 overflow-hidden bg-navy-900">
+            <img src="${IMAGE_ASSETS[srv.imageKey] || IMAGE_ASSETS.campus}" alt="${escapeHtml(srv.name)}" class="w-full h-full object-cover" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-navy-900 text-[11px] font-bold shadow-sm">${escapeHtml(srv.category)}</span>
+          </div>
+          <div class="p-5 flex flex-col flex-1">
+            <h3 class="text-lg font-bold text-navy-900 leading-snug">${escapeHtml(srv.name)}</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed flex-1">${escapeHtml(srv.description)}</p>
+            <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${escapeHtml(srv.sla)}</span>
+              <button data-open-service="${escapeHtml(srv.id)}" class="inline-flex items-center gap-1 text-xs font-bold text-navy-900 hover:text-saffron-600 transition"><span>View Details</span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        </article>`).join('') : `<div class="col-span-full text-center py-12 bg-white border border-dashed border-slate-300 rounded-2xl text-slate-500 text-sm">No services currently listed under this category.</div>`;
+
+      grid.querySelectorAll('[data-open-service]').forEach(btn => btn.addEventListener('click', () => {
+        const srv = state.services.find(x => x.id === btn.dataset.openService);
+        if (!srv) return;
+        document.getElementById('sdm-img').src = IMAGE_ASSETS[srv.imageKey] || IMAGE_ASSETS.campus;
+        document.getElementById('sdm-category').textContent = srv.category;
+        document.getElementById('sdm-title').textContent = srv.name;
+        document.getElementById('sdm-desc').textContent = srv.description;
+        document.getElementById('sdm-sla').textContent = srv.sla;
+        document.getElementById('sdm-features').innerHTML = (srv.features || []).map(f => `<li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span>${escapeHtml(f)}</span></li>`).join('');
+        document.getElementById('sdm-enquire-btn').onclick = () => {
+          document.getElementById('service-detail-modal').classList.add('hidden');
+          switchContactTab('quote');
+          document.getElementById('q-service').value = srv.name;
+          document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+        };
+        document.getElementById('service-detail-modal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }));
+
+      const tabs = document.getElementById('tech-tabs');
+      tabs.innerHTML = TECH_PILLARS.map(t => `<button data-tech="${t.id}" class="w-full text-left px-4 py-3.5 rounded-2xl border transition flex items-center gap-3.5 ${t.id === activeTechId ? 'bg-saffron-500 text-navy-950 border-saffron-400 shadow-lg' : 'bg-white/5 text-slate-200 border-white/10 hover:bg-white/10'}"><div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${t.id === activeTechId ? 'bg-navy-950/15 text-navy-950' : 'bg-white/10 text-saffron-400'}"><i data-lucide="${t.icon}" class="w-4 h-4"></i></div><div class="min-w-0"><div class="text-sm font-bold truncate">${escapeHtml(t.title)}</div><div class="text-xs truncate ${t.id === activeTechId ? 'text-navy-900/80' : 'text-slate-400'}">${escapeHtml(t.subtitle)}</div></div></button>`).join('');
+      tabs.querySelectorAll('[data-tech]').forEach(btn => btn.addEventListener('click', () => { activeTechId = btn.dataset.tech; renderPublicSite(); }));
+
+      const current = TECH_PILLARS.find(t => t.id === activeTechId) || TECH_PILLARS[0];
+      document.getElementById('tech-preview').innerHTML = `
+        <div class="flex items-center justify-between gap-4 pb-5 border-b border-white/10">
+          <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl bg-saffron-500/20 border border-saffron-400/30 text-saffron-400 flex items-center justify-center"><i data-lucide="${current.icon}" class="w-6 h-6"></i></div><div><h3 class="text-lg sm:text-xl font-bold text-white">${escapeHtml(current.title)}</h3><p class="text-xs sm:text-sm text-slate-300">${escapeHtml(current.subtitle)}</p></div></div>
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live Platform</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3 my-6">${current.metrics.map(m => `<div class="bg-navy-900/90 border border-white/10 rounded-2xl p-3.5 sm:p-4"><div class="text-lg sm:text-2xl font-extrabold text-saffron-400">${escapeHtml(m.value)}</div><div class="text-[11px] sm:text-xs text-slate-400 mt-1">${escapeHtml(m.label)}</div></div>`).join('')}</div>
+        <div class="space-y-3">${current.bullets.map(b => `<div class="flex items-start gap-3 text-sm text-slate-200 bg-white/5 rounded-xl px-4 py-3 border border-white/5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i><span>${escapeHtml(b)}</span></div>`).join('')}</div>`;
+
+      document.getElementById('branch-count-pill').textContent = `${(state.branches || []).length} Active Hubs`;
+      document.getElementById('public-branches-grid').innerHTML = (state.branches || []).map(b => `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80"><div class="flex items-center justify-between gap-2 mb-1"><span class="text-sm font-bold text-navy-900">${escapeHtml(b.city)}</span><i data-lucide="map-pin" class="w-3.5 h-3.5 text-saffron-600 shrink-0"></i></div><div class="text-xs text-slate-500">${escapeHtml(b.region)}</div><div class="text-xs font-medium text-slate-700 mt-2.5">${escapeHtml(b.phone)}</div></div>`).join('');
+
+      const sel = document.getElementById('q-service');
+      sel.innerHTML = (state.services || []).map(x => `<option value="${escapeHtml(x.name)}">${escapeHtml(x.name)}</option>`).join('') + `<option value="Multiple Integrated Services">Multiple Integrated Services</option>`;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/public');
+        if (res.ok) state = await res.json();
+      } catch {}
+      renderPublicSite();
+
+      const mm = document.getElementById('mobile-menu');
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => mm.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => mm.classList.add('hidden')));
+      document.querySelectorAll('[data-quote-trigger]').forEach(el => el.addEventListener('click', () => switchContactTab('quote')));
+      document.getElementById('tab-quote-btn').addEventListener('click', () => switchContactTab('quote'));
+      document.getElementById('tab-career-btn').addEventListener('click', () => switchContactTab('career'));
+      document.getElementById('sdm-close').addEventListener('click', () => document.getElementById('service-detail-modal').classList.add('hidden'));
+      document.getElementById('service-detail-modal').addEventListener('click', e => { if (e.target.id === 'service-detail-modal') e.target.classList.add('hidden'); });
+
+      document.getElementById('quote-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = {
+          name: document.getElementById('q-name').value.trim(),
+          company: document.getElementById('q-company').value.trim(),
+          email: document.getElementById('q-email').value.trim(),
+          phone: document.getElementById('q-phone').value.trim(),
+          service: document.getElementById('q-service').value,
+          headcount: Number(document.getElementById('q-headcount').value) || 0,
+          message: document.getElementById('q-message').value.trim()
+        };
+        try {
+          const res = await fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Submission failed');
+          e.target.reset();
+          showToast(`Thank you! Quote request ${data.inquiry.id} has been submitted.`);
+        } catch (err) {
+          showToast(err.message || 'Could not submit request.', 'error');
+        }
+      });
+
+      document.getElementById('career-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = {
+          name: document.getElementById('c-name').value.trim(),
+          phone: document.getElementById('c-phone').value.trim(),
+          email: document.getElementById('c-email').value.trim(),
+          role: document.getElementById('c-role').value,
+          city: document.getElementById('c-city').value.trim(),
+          exp: Number(document.getElementById('c-exp').value) || 0
+        };
+        try {
+          const res = await fetch('/api/applications', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Submission failed');
+          e.target.reset();
+          showToast('Thank you! Your job application has been received.');
+        } catch (err) {
+          showToast(err.message || 'Could not submit application.', 'error');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
